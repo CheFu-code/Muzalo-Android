@@ -2,7 +2,7 @@ import TracksList from "@/components/TracksList";
 import { EmptyState } from "@/components/ui";
 import { MINI_PLAYER_HEIGHT, muzaloTheme as c } from "@/constants/tokens";
 import { usePlayerStore, usePlaylistStore } from "@/tools/store/usePlayerStore";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
+import { useBottomTabBarHeight } from "expo-router/js-tabs";
 import { View } from "react-native";
 export default function FavoritesScreen() {
   const files = usePlayerStore((s) => s.files);

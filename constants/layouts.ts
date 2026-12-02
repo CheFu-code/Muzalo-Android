@@ -1,4 +1,4 @@
-import { NativeStackNavigationOptions } from "@react-navigation/native-stack";
+import type { NativeStackNavigationOptions } from "expo-router";
 import { muzaloTheme } from "./tokens";
 
 export const StackScreenWithSearchBar: NativeStackNavigationOptions = {
