@@ -72,7 +72,7 @@ jobs:
       - name: Install dependencies
         env:
           NODE_OPTIONS: --max-old-space-size=${{ steps.resources.outputs.node_heap }}
-        run: npm ci
+        run: npm install
 
       - name: Generate Android project
         env:
