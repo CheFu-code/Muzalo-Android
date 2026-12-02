@@ -1,7 +1,7 @@
 import LoadingScreen from "@/components/LoadingScreen";
 import PlaylistsList from "@/components/PlaylistsList";
 import SwipeDismissScreen from "@/components/SwipeDismissScreen";
-import { EmptyState, SearchField, SongHeading, ui } from "@/components/ui";
+import { EmptyState, SearchField, SongHeading, useUi } from "@/components/ui";
 import { usePlayerStore, usePlaylistStore } from "@/tools/store/usePlayerStore";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -15,6 +15,7 @@ const decode = (value: string) => {
   }
 };
 export default function AddToPlaylist() {
+  const ui = useUi();
   const { trackUri } = useLocalSearchParams<{ trackUri: string }>();
   const router = useRouter();
   const files = usePlayerStore((s) => s.files);

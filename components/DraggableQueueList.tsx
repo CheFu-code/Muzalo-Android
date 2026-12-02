@@ -1,16 +1,23 @@
 import { unknownTrackImageUri } from "@/constants/images";
-import { muzaloTheme as c } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { songKey } from "@/tools/playbackQueue";
 import {
   moveQueueItem,
-  QUEUE_ROW_HEIGHT as ROW_HEIGHT,
+  QUEUE_ROW_HEIGHT as BASE_ROW_HEIGHT,
   queueDropIndex,
 } from "@/tools/queueReorder";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
 import type { Song } from "@/types/types";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
-import { Alert, FlatList, Image, Text, View } from "react-native";
+import {
+  Alert,
+  FlatList,
+  Image,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import {
   Gesture,
   GestureDetector,
@@ -26,6 +33,7 @@ import Animated, {
   useFrameCallback,
   useSharedValue,
   withTiming,
+  ReduceMotion,
 } from "react-native-reanimated";
 import { EmptyState, IconButton } from "./ui";
 
@@ -41,6 +49,7 @@ type DragState = {
 };
 
 function SongDetails({ song, active }: { song: Song; active: boolean }) {
+  const c = useMuzaloTheme();
   return (
     <>
       <Image
@@ -68,6 +77,7 @@ function SongDetails({ song, active }: { song: Song; active: boolean }) {
 
 function QueueRow({
   song,
+  rowHeight,
   index,
   count,
   active,
@@ -79,6 +89,7 @@ function QueueRow({
   onOptions,
 }: {
   song: Song;
+  rowHeight: number;
   index: number;
   count: number;
   active: boolean;
@@ -89,6 +100,8 @@ function QueueRow({
   onCancel: () => void;
   onOptions: (song: Song, delta?: number) => void;
 }) {
+  const ROW_HEIGHT = rowHeight;
+  const c = useMuzaloTheme();
   const play = usePlayerStore((s) => s.playSongGeneric);
   const remove = usePlayerStore((s) => s.removeFromQueue);
   const pan = Gesture.Pan()
@@ -116,8 +129,9 @@ function QueueRow({
       );
       drag.to.value = queueDropIndex(
         index,
-        event.translationY,
-        drag.scroll.value - drag.startScroll.value,
+        (event.translationY * BASE_ROW_HEIGHT) / ROW_HEIGHT,
+        ((drag.scroll.value - drag.startScroll.value) * BASE_ROW_HEIGHT) /
+          ROW_HEIGHT,
         count,
       );
     })
@@ -126,7 +140,7 @@ function QueueRow({
       const target = drag.to.value;
       drag.offset.value = withTiming(
         (target - index) * ROW_HEIGHT,
-        { duration: 120 },
+        { duration: 120, reduceMotion: ReduceMotion.System },
         (finished) => {
           if (finished) runOnJS(onDrop)(index, target);
         },
@@ -145,7 +159,14 @@ function QueueRow({
     }
     return {
       opacity: drag.from.value === index ? 0 : 1,
-      transform: [{ translateY: withTiming(shift, { duration: 120 }) }],
+      transform: [
+        {
+          translateY: withTiming(shift, {
+            duration: 120,
+            reduceMotion: ReduceMotion.System,
+          }),
+        },
+      ],
     };
   });
   return (
@@ -233,6 +254,9 @@ export default function DraggableQueueList({
 }: {
   onInteraction: (active: boolean) => void;
 }) {
+  const { fontScale } = useWindowDimensions();
+  const ROW_HEIGHT = BASE_ROW_HEIGHT + Math.max(0, fontScale - 1) * 36;
+  const c = useMuzaloTheme();
   const queue = usePlayerStore((s) => s.queue);
   const current = usePlayerStore((s) => s.currentSong);
   const busy = usePlayerStore((s) => s.playbackBusy);
@@ -281,8 +305,8 @@ export default function DraggableQueueList({
       );
       to.value = queueDropIndex(
         from.value,
-        translation.value,
-        scroll.value - startScroll.value,
+        (translation.value * BASE_ROW_HEIGHT) / ROW_HEIGHT,
+        ((scroll.value - startScroll.value) * BASE_ROW_HEIGHT) / ROW_HEIGHT,
         count.value,
       );
     }
@@ -397,6 +421,7 @@ export default function DraggableQueueList({
         renderItem={({ item, index }) => (
           <QueueRow
             song={item}
+            rowHeight={ROW_HEIGHT}
             index={index}
             count={items.length}
             active={!!current && songKey(current) === songKey(item)}
@@ -435,10 +460,7 @@ export default function DraggableQueueList({
               paddingLeft: 16,
               paddingRight: 16,
               backgroundColor: c.raised,
-              elevation: 8,
-              shadowColor: "#000",
-              shadowOpacity: 0.25,
-              shadowRadius: 8,
+              boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
             },
             floating,
           ]}

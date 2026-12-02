@@ -1,14 +1,16 @@
-import { muzaloTheme as c } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import formatDuration from "@/tools/formatDuration";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
 import Slider from "@react-native-community/slider";
 import React, { useEffect } from "react";
 import { Text, View } from "react-native";
 import { useProgress } from "react-native-track-player";
-import { ui } from "./ui";
+import { useUi } from "./ui";
 
 const ProgressBar = React.memo(
     () => {
+  const c = useMuzaloTheme();
+  const ui = useUi();
         const seek = usePlayerStore((s) => s.handleChangeSongPosition);
         const syncProgress = usePlayerStore((s) => s.syncPlaybackProgress);
         const currentKey = usePlayerStore((s) => s.currentSong?.id || s.currentSong?.uri);
@@ -43,8 +45,8 @@ const ProgressBar = React.memo(
                         paddingHorizontal: 12,
                     }}
                 >
-                    <Text style={ui.label}>{formatDuration(value)}</Text>
-                    <Text style={ui.label}>{formatDuration(end)}</Text>
+                    <Text style={[ui.label, { fontVariant: ["tabular-nums"] }]}>{formatDuration(value)}</Text>
+                    <Text style={[ui.label, { fontVariant: ["tabular-nums"] }]}>{formatDuration(end)}</Text>
                 </View>
             </View>
         );

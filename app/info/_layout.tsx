@@ -1,15 +1,16 @@
-import { muzaloTheme } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { Stack } from "expo-router";
 import React from "react";
 import { View } from "react-native";
 
 const SongInfoLayout = () => {
+  const muzaloTheme = useMuzaloTheme();
   return (
     <View style={{ flex: 1, backgroundColor: muzaloTheme.background }}>
       <Stack
         screenOptions={{
           contentStyle: { backgroundColor: muzaloTheme.background },
-          statusBarStyle: "light",
+          statusBarStyle: muzaloTheme.dark ? "light" : "dark",
         }}
       >
         <Stack.Screen name="[id]" options={{ headerShown: false }} />

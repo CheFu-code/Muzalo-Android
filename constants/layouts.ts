@@ -1,26 +1,29 @@
 import type { NativeStackNavigationOptions } from "expo-router";
-import { muzaloTheme } from "./tokens";
+import { useMuzaloTheme } from "./tokens";
 
-export const StackScreenWithSearchBar: NativeStackNavigationOptions = {
-  headerLargeTitle: true,
-  headerTitleStyle: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#fff",
-  },
-  headerLargeStyle: {
-    backgroundColor: muzaloTheme.background,
-  },
-  headerLargeTitleStyle: {
-    color: "#fff",
-    fontSize: 32,
-  },
-  navigationBarHidden: false,
-  headerStyle: {
-    backgroundColor: muzaloTheme.background,
-  },
-  headerTintColor: muzaloTheme.accent,
-  statusBarStyle: "light",
-  headerBlurEffect: "prominent",
-  headerShadowVisible: false,
-};
+export function useStackScreenOptions(): NativeStackNavigationOptions {
+  const muzaloTheme = useMuzaloTheme();
+  return {
+    headerLargeTitleEnabled: process.env.EXPO_OS === "ios",
+    headerTitleStyle: {
+      fontSize: 18,
+      fontWeight: "bold",
+      color: muzaloTheme.text,
+    },
+    headerLargeStyle: {
+      backgroundColor: muzaloTheme.background,
+    },
+    headerLargeTitleStyle: {
+      color: muzaloTheme.text,
+      fontSize: 32,
+    },
+    navigationBarHidden: false,
+    headerStyle: {
+      backgroundColor: muzaloTheme.background,
+    },
+    headerTintColor: muzaloTheme.accent,
+    statusBarStyle: muzaloTheme.dark ? "light" : "dark",
+
+    headerShadowVisible: false,
+  };
+}

@@ -1,5 +1,9 @@
-import { AppIcon, Screen, ScreenHeader, ui } from "@/components/ui";
-import { muzaloTheme as c } from "@/constants/tokens";
+import {
+  useAppearance,
+  type AppearancePreference,
+} from "@/constants/appearance";
+import { AppIcon, Screen, ScreenHeader, useUi } from "@/components/ui";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { useLibraryStore } from "@/tools/store/useLibraryStore";
 import { syncLibrary } from "@/tools/syncLibrary";
 import { getStorageUsage } from "@/tools/downloadManager";
@@ -31,6 +35,7 @@ function SettingsRow({
   busy?: boolean;
   indicator?: "external-link" | "chevron" | "none";
 }) {
+  const c = useMuzaloTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -61,14 +66,27 @@ function SettingsRow({
 }
 function formatBytes(bytes: number) {
   const units = ["B", "KB", "MB", "GB", "TB"];
-  let value = bytes, unit = 0;
-  while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++; }
+  let value = bytes,
+    unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
   return `${value.toFixed(unit ? 1 : 0)} ${units[unit]}`;
 }
 
 export default function SettingsScreen() {
-  const [storage, setStorage] = useState<{ usedBytes?: number; freeBytes?: number }>({});
-  useEffect(() => { void getStorageUsage().then(setStorage).catch(() => undefined); }, []);
+  const ui = useUi();
+  const c = useMuzaloTheme();
+  const [storage, setStorage] = useState<{
+    usedBytes?: number;
+    freeBytes?: number;
+  }>({});
+  useEffect(() => {
+    void getStorageUsage()
+      .then(setStorage)
+      .catch(() => undefined);
+  }, []);
   const scanning = useLibraryStore((state) => state.scanning);
   const version = Constants.expoConfig?.version;
   const build =
@@ -87,11 +105,14 @@ export default function SettingsScreen() {
       ),
     );
   };
+  const preference = useAppearance((state) => state.preference);
+  const setPreference = useAppearance((state) => state.setPreference);
   return (
     <Screen edges={["top", "left", "right", "bottom"]}>
       <ScreenHeader title="Settings & About" />
       <ScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: 32, gap: 24 }}
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={[ui.content, { gap: 32 }]}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
           <Image
@@ -107,6 +128,68 @@ export default function SettingsScreen() {
                 Version {version}
                 {build != null ? ` (${build})` : ""}
               </Text>
+            )}
+          </View>
+        </View>
+        <View style={{ gap: 12 }}>
+          <Text accessibilityRole="header" style={ui.label}>
+            Appearance
+          </Text>
+          <Text style={ui.muted}>
+            Choose your look. System follows your device.
+          </Text>
+          <View accessibilityRole="radiogroup" style={{ gap: 4 }}>
+            {(["system", "light", "dark"] as AppearancePreference[]).map(
+              (value) => (
+                <Pressable
+                  key={value}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: preference === value }}
+                  accessibilityLabel={
+                    value === "system"
+                      ? "Use device appearance"
+                      : `${value} appearance`
+                  }
+                  onPress={() => setPreference(value)}
+                  style={({ pressed }) => ({
+                    minHeight: 48,
+                    padding: 12,
+                    borderRadius: 10,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 12,
+                    backgroundColor:
+                      preference === value ? c.accentSoft : "transparent",
+                    opacity: pressed ? 0.65 : 1,
+                  })}
+                >
+                  <Ionicons
+                    accessible={false}
+                    name={
+                      value === "system"
+                        ? "phone-portrait-outline"
+                        : value === "light"
+                          ? "sunny-outline"
+                          : "moon-outline"
+                    }
+                    size={22}
+                    color={c.accent}
+                  />
+                  <Text
+                    style={[ui.body, { flex: 1, textTransform: "capitalize" }]}
+                  >
+                    {value}
+                  </Text>
+                  {preference === value && (
+                    <Ionicons
+                      accessible={false}
+                      name="checkmark"
+                      size={22}
+                      color={c.accent}
+                    />
+                  )}
+                </Pressable>
+              ),
             )}
           </View>
         </View>
@@ -128,7 +211,8 @@ export default function SettingsScreen() {
                     { text: "Not now", style: "cancel" },
                     {
                       text: "Continue",
-                      onPress: () => void syncLibrary({ requestPermission: true }),
+                      onPress: () =>
+                        void syncLibrary({ requestPermission: true }),
                     },
                   ],
                 );
@@ -156,7 +240,8 @@ export default function SettingsScreen() {
           </Text>
           {storage.usedBytes != null && storage.freeBytes != null && (
             <Text style={[ui.muted, { fontSize: 12, marginTop: 8 }]}>
-              Storage used: {formatBytes(storage.usedBytes)} · Free: {formatBytes(storage.freeBytes)}
+              Storage used: {formatBytes(storage.usedBytes)} · Free:{" "}
+              {formatBytes(storage.freeBytes)}
             </Text>
           )}
         </View>

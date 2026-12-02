@@ -1,8 +1,9 @@
+import { SearchField } from "@/components/ui";
 import LoadingScreen from "@/components/LoadingScreen";
 import {
-  MINI_PLAYER_HEIGHT,
+  useMiniPlayerHeight,
   TAB_BAR_HEIGHT,
-  muzaloTheme,
+  useMuzaloTheme,
 } from "@/constants/tokens";
 import { processMusicData } from "@/tools/artists";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
@@ -15,9 +16,7 @@ import {
   Image,
   StyleSheet,
   Text,
-  TextInput,
   TouchableHighlight,
-  TouchableOpacity,
   View,
 } from "react-native";
 import {
@@ -26,6 +25,7 @@ import {
 } from "react-native-safe-area-context";
 
 function ArtistListItem({ artist }: { artist: Artist }) {
+  const muzaloTheme = useMuzaloTheme();
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const albumCount = new Set(
     artist.songs.map((song) => song.album?.trim().toLowerCase()).filter(Boolean)
@@ -104,7 +104,7 @@ function ArtistListItem({ artist }: { artist: Artist }) {
             </Text>
             <Text
               numberOfLines={1}
-              style={{ color: muzaloTheme.muted, fontSize: 12, marginTop: 4 }}
+              style={{ color: muzaloTheme.muted, fontSize: 13, marginTop: 4 }}
             >
               {artist.songs.length}{" "}
               {artist.songs.length === 1 ? "song" : "songs"}
@@ -124,11 +124,16 @@ function ArtistListItem({ artist }: { artist: Artist }) {
   );
 }
 
-const ItemSeparator = () => (
+const ItemSeparator = () => {
+  const muzaloTheme = useMuzaloTheme();
+  return ((
   <View style={{ height: StyleSheet.hairlineWidth, marginLeft: 56, backgroundColor: muzaloTheme.border, opacity: 0.6 }} />
-);
+));
+};
 
 const ArtistsScreen = () => {
+  const MINI_PLAYER_HEIGHT = useMiniPlayerHeight();
+  const muzaloTheme = useMuzaloTheme();
   const files = usePlayerStore((state) => state.files);
   const isLoading = usePlayerStore((state) => state.isLoading);
   const hasCurrentSong = usePlayerStore((state) => Boolean(state.currentSong));
@@ -150,71 +155,18 @@ const ArtistsScreen = () => {
       edges={["left", "right"]}
       style={{ flex: 1, backgroundColor: muzaloTheme.background }}
     >
-      <View
-        style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}
-      >
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: muzaloTheme.border,
-            backgroundColor: muzaloTheme.surface,
-            paddingLeft: 14,
-          }}
-        >
-          <Ionicons name="search-outline" size={19} color={muzaloTheme.muted} />
-          <TextInput
-            style={{
-              color: muzaloTheme.text,
-              fontSize: 15,
-              flex: 1,
-              minWidth: 0,
-              minHeight: 48,
-              paddingHorizontal: 10,
-              paddingVertical: 12,
-            }}
-            placeholder="Search artists"
-            placeholderTextColor={muzaloTheme.muted}
-            selectionColor={muzaloTheme.accent}
-            accessibilityLabel="Search artists"
-            autoCorrect={false}
-            value={search}
-            onChangeText={setSearch}
-            returnKeyType="search"
-          />
-          {search.length > 0 && (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Clear artist search"
-              onPress={() => setSearch("")}
-              style={{
-                width: 44,
-                minHeight: 48,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Ionicons
-                name="close-circle"
-                color={muzaloTheme.muted}
-                size={20}
-              />
-            </TouchableOpacity>
-          )}
-        </View>
-      </View>
+      <SearchField value={search} onChangeText={setSearch} placeholder="Search artists" />
       <FlatList
-        style={{ flex: 1 }}
-        data={filteredArtists}
+        style={{ flex: 1, width: "100%", maxWidth: 760, alignSelf: "center" }}
+        contentInsetAdjustmentBehavior="automatic"
+      data={filteredArtists}
         keyExtractor={(artist) => artist.name.toLowerCase()}
         ItemSeparatorComponent={ItemSeparator}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingHorizontal: 16,
+          paddingHorizontal: 20,
           paddingTop: 4,
           paddingBottom:
             insets.bottom +
@@ -232,10 +184,10 @@ const ArtistsScreen = () => {
               paddingBottom: 8,
             }}
           >
-            <Text style={{ color: muzaloTheme.muted, fontSize: 12 }}>
+            <Text style={{ color: muzaloTheme.muted, fontSize: 13 }}>
               {isSearching ? "Search results" : "In your library"}
             </Text>
-            <Text style={{ color: muzaloTheme.muted, fontSize: 12 }}>
+            <Text style={{ color: muzaloTheme.muted, fontSize: 13 }}>
               {filteredArtists.length}{" "}
               {filteredArtists.length === 1 ? "artist" : "artists"}
             </Text>

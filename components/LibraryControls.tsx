@@ -1,4 +1,5 @@
-import { muzaloTheme as c } from "@/constants/tokens";
+import { useReducedMotion } from "react-native-reanimated";
+import { useMuzaloTheme } from "@/constants/tokens";
 import {
   librarySortLabels,
   LibrarySort,
@@ -13,9 +14,12 @@ import {
   Pressable,
 } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { IconButton, ui } from "./ui";
+import { IconButton, useUi } from "./ui";
 
 export default function LibraryControls({ songs }: { songs: Song[] }) {
+  const c = useMuzaloTheme();
+  const reducedMotion = useReducedMotion();
+  const ui = useUi();
   const [open, setOpen] = useState(false);
   const preferences = useLibraryPreferences();
   const { update } = preferences;
@@ -83,7 +87,7 @@ export default function LibraryControls({ songs }: { songs: Song[] }) {
       <Modal
         visible={open}
         transparent
-        animationType="slide"
+        animationType={reducedMotion ? "none" : "slide"}
         statusBarTranslucent
         navigationBarTranslucent
         onRequestClose={() => setOpen(false)}
@@ -93,7 +97,7 @@ export default function LibraryControls({ songs }: { songs: Song[] }) {
             flex: 1,
             width: "100%",
             alignItems: "stretch",
-            backgroundColor: "rgba(0,0,0,0.7)",
+            backgroundColor: c.scrim,
             justifyContent: "flex-end",
             paddingTop: insets.top + 12,
           }}

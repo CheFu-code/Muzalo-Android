@@ -1,4 +1,4 @@
-import { muzaloTheme } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
 import { Song } from "@/types/types";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,6 +8,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 export const QUEUE_CONTROLS_HEIGHT = 62;
 
 const QueueControls = ({ tracks }: { tracks: Song[] }) => {
+  const muzaloTheme = useMuzaloTheme();
   const playSongGeneric = usePlayerStore((s) => s.playSongGeneric);
   const handleShuffle = async () => {
     if (!tracks.length) return;
@@ -25,9 +26,10 @@ const QueueControls = ({ tracks }: { tracks: Song[] }) => {
       style={{
         flexDirection: "row",
         gap: 10,
-        paddingHorizontal: 18,
-        height: 46,
+        paddingHorizontal: 20,
+        minHeight: 48,
         marginBottom: 16,
+        flexWrap: "wrap",
       }}
     >
       <TouchableOpacity
@@ -37,12 +39,14 @@ const QueueControls = ({ tracks }: { tracks: Song[] }) => {
         activeOpacity={0.8}
         style={{
           flex: 1,
+          minHeight: 48,
+          paddingVertical: 12,
           flexDirection: "row",
           gap: 8,
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: muzaloTheme.accent,
-          borderRadius: 14,
+          borderRadius: 10,
         }}
       >
         <Ionicons name="play" size={18} color={muzaloTheme.onAccent} />
@@ -63,12 +67,14 @@ const QueueControls = ({ tracks }: { tracks: Song[] }) => {
         activeOpacity={0.8}
         style={{
           flex: 1,
+          minHeight: 48,
+          paddingVertical: 12,
           flexDirection: "row",
           gap: 8,
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: muzaloTheme.surface,
-          borderRadius: 14,
+          borderRadius: 10,
           borderWidth: 1,
           borderColor: muzaloTheme.border,
         }}

@@ -2,12 +2,13 @@ import { usePlayerStore } from "@/tools/store/usePlayerStore";
 import { Song } from "@/types/types";
 import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
-import { AppIcon, IconButton, ui } from "./ui";
+import { AppIcon, IconButton, useUi } from "./ui";
 export default function PlayerFooter({
   currentSong,
 }: {
   currentSong: Song | null;
 }) {
+  const ui = useUi();
   const router = useRouter();
   const show = usePlayerStore((s) => s.showLyrics);
   const toggle = usePlayerStore((s) => s.toggleShowLyrics);

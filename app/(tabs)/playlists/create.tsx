@@ -4,9 +4,9 @@ import {
   FormField,
   Screen,
   ScreenHeader,
-  ui,
+  useUi,
 } from "@/components/ui";
-import { MINI_PLAYER_HEIGHT, TAB_BAR_HEIGHT } from "@/constants/tokens";
+import { useMiniPlayerHeight, TAB_BAR_HEIGHT } from "@/constants/tokens";
 import { usePlayerStore, usePlaylistStore } from "@/tools/store/usePlayerStore";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -21,6 +21,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function CreatePlaylist() {
+  const MINI_PLAYER_HEIGHT = useMiniPlayerHeight();
+  const ui = useUi();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const addPlaylist = usePlaylistStore((s) => s.addPlaylist);

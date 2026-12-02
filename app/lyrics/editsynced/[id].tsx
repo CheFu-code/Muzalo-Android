@@ -1,5 +1,5 @@
 import SongScreen from "@/components/SongScreen";
-import { ActionButton, FormField, ui } from "@/components/ui";
+import { ActionButton, FormField, useUi } from "@/components/ui";
 import { useSongDetails } from "@/hooks/useSongDetails";
 import {
   formatLRC,
@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { Alert, Text, View } from "react-native";
 
 export default function EditSyncedLyricsScreen() {
+  const ui = useUi();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { song, loading, error } = useSongDetails(id);
   const saveLyrics = usePlayerStore((s) => s.updateSongSyncedLyrics);

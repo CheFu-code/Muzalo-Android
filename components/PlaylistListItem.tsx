@@ -1,9 +1,9 @@
-import { muzaloTheme } from "@/constants/tokens";
+import { Artwork } from "@/components/ui";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { Playlist } from "@/types/types";
 import { Ionicons } from "@expo/vector-icons";
 import React, { ComponentProps } from "react";
 import {
-  Image,
   Text,
   TouchableHighlight,
   TouchableHighlightProps,
@@ -33,6 +33,7 @@ export const PlaylistListItem = ({
   style,
   ...props
 }: PlaylistListItemProps) => {
+  const muzaloTheme = useMuzaloTheme();
   const songCount = playlist.songs?.length ?? playlist.songsLength ?? 0;
   const collectionIcon = collectionIcons[playlist.id];
   const hasDuration =
@@ -68,11 +69,7 @@ export const PlaylistListItem = ({
           }}
         >
           {!collectionIcon && (playlist.coverArt || playlist.songs?.[0]?.coverArt) ? (
-            <Image
-              source={{ uri: playlist.coverArt || playlist.songs?.[0]?.coverArt || undefined }}
-              style={{ width: 44, height: 44 }}
-              accessibilityIgnoresInvertColors
-            />
+            <Artwork uri={playlist.coverArt || playlist.songs?.[0]?.coverArt} size={44} />
           ) : (
             <Ionicons
               name={collectionIcon || "albums-outline"}
@@ -90,7 +87,7 @@ export const PlaylistListItem = ({
           </Text>
           <Text
             numberOfLines={1}
-            style={{ color: muzaloTheme.muted, fontSize: 12, marginTop: 4 }}
+            style={{ color: muzaloTheme.muted, fontSize: 13, marginTop: 4 }}
           >
             {songCount} {songCount === 1 ? "song" : "songs"}
             {hasDuration

@@ -1,3 +1,4 @@
+import { useReducedMotion } from "react-native-reanimated";
 // components/TracksList.tsx
 
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
@@ -12,7 +13,7 @@ import React, {
 } from "react";
 import { FlatListProps, View } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
-import QueueControls, { QUEUE_CONTROLS_HEIGHT } from "./QueueControls";
+import QueueControls from "./QueueControls";
 import TracksListItem from "./TracksListItem";
 
 export type TracksListProps = Partial<FlatListProps<Song>> & {
@@ -26,7 +27,7 @@ export type TracksListProps = Partial<FlatListProps<Song>> & {
   autoScrollToCurrent?: boolean;
 };
 
-const ItemDivider = () => <View style={{ height: 10 }} />;
+const ItemDivider = () => <View style={{ height: 4 }} />;
 
 const TracksList = React.forwardRef<FlatList<Song>, TracksListProps>(
   (
@@ -43,6 +44,7 @@ const TracksList = React.forwardRef<FlatList<Song>, TracksListProps>(
     ref
   ) => {
     const router = useRouter();
+    const reducedMotion = useReducedMotion();
     const playSongGeneric = usePlayerStore((s) => s.playSongGeneric);
     const currentSong = usePlayerStore((s) => s.currentSong);
 
@@ -74,14 +76,14 @@ const TracksList = React.forwardRef<FlatList<Song>, TracksListProps>(
         const timer = setTimeout(() => {
           listRef.current?.scrollToIndex?.({
             index: songIndex,
-            animated: true,
+            animated: !reducedMotion,
             viewPosition: 0.4,
           });
         }, 150);
 
         return () => clearTimeout(timer);
       },
-      [autoScrollToCurrent, isLayoutReady, tracks, currentSong, listRef]
+      [autoScrollToCurrent, isLayoutReady, tracks, currentSong, listRef, reducedMotion]
     );
 
     const handleLayout = useCallback(() => {
@@ -114,8 +116,9 @@ const TracksList = React.forwardRef<FlatList<Song>, TracksListProps>(
     return (
       <FlatList
         ref={listRef}
+        contentInsetAdjustmentBehavior="automatic"
         onLayout={handleLayout}
-        className="flex-1 size-full"
+        style={{ flex: 1, width: "100%", maxWidth: 760, alignSelf: "center" }}
         data={tracks}
         keyExtractor={(item) => item.id ?? item.uri}
         ItemSeparatorComponent={ItemDivider}
@@ -131,24 +134,11 @@ const TracksList = React.forwardRef<FlatList<Song>, TracksListProps>(
           setTimeout(() => {
             listRef.current?.scrollToIndex?.({
               index: info.index,
-              animated: true,
+              animated: !reducedMotion,
               viewPosition: 0.4,
             });
           }, 500);
         }}
-        getItemLayout={
-          rest.ListHeaderComponent
-            ? undefined
-            : (_, index) => ({
-                length: 76,
-                offset:
-                  76 * index +
-                  (!hideQueueControls && tracks.length > 0
-                    ? QUEUE_CONTROLS_HEIGHT
-                    : 0),
-                index,
-              })
-        }
         renderItem={({ item: track, index }) => (
           <TracksListItem
             index={index}

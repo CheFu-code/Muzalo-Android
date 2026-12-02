@@ -1,5 +1,5 @@
 import SongScreen from "@/components/SongScreen";
-import { ActionButton, FormField, ui } from "@/components/ui";
+import { ActionButton, FormField, useUi } from "@/components/ui";
 import { useSongDetails } from "@/hooks/useSongDetails";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
 import * as Clipboard from "expo-clipboard";
@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Text } from "react-native";
 export default function EditLyricsScreen() {
+  const ui = useUi();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { song, loading, error } = useSongDetails(id);
   const updateLyrics = usePlayerStore((s) => s.setLyrics);

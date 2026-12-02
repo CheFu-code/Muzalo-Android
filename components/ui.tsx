@@ -1,10 +1,17 @@
-import { muzaloTheme as c } from "@/constants/tokens";
-import { Ionicons } from "@expo/vector-icons";
+import Animated, { useReducedMotion } from "react-native-reanimated";
+import {
+    useMuzaloTheme,
+    palettes,
+    type MuzaloTheme,
+    spacing,
+    radius,
+    typeScale,
+} from "@/constants/tokens";
+import { NativeIcon as Ionicons } from "@/components/native-icon";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
 import React, { ComponentProps, ReactNode, useState } from "react";
 import {
     ActivityIndicator,
-    Image,
     StyleSheet,
     Text,
     TextInput,
@@ -12,8 +19,11 @@ import {
     View,
     ViewStyle,
 } from "react-native";
+import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GestureDetector, Pressable } from "react-native-gesture-handler";
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export type AppIcon = ComponentProps<typeof Ionicons>["name"];
 
@@ -24,6 +34,7 @@ export function Screen({
     children: ReactNode;
     edges?: ComponentProps<typeof SafeAreaView>["edges"];
 }) {
+    const ui = useUi();
     return (
         <SafeAreaView
             edges={edges ?? ["top", "left", "right"]}
@@ -51,16 +62,26 @@ export function IconButton({
     color?: string;
     style?: ViewStyle;
 }) {
+    const c = useMuzaloTheme();
+    const ui = useUi();
+    const reducedMotion = useReducedMotion();
+    const [pressed, setPressed] = useState(false);
     return (
-        <Pressable
+        <AnimatedPressable
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityState={{ disabled, selected: active }}
             disabled={disabled}
             onPress={onPress}
-            hitSlop={8}
-            style={({ pressed }) => [
+            hitSlop={4}
+            onPressIn={() => setPressed(true)}
+            onPressOut={() => setPressed(false)}
+            style={[
                 ui.iconButton,
+                {
+                    transitionProperty: "opacity",
+                    transitionDuration: reducedMotion ? 0 : 100,
+                },
                 active && { backgroundColor: c.accentSoft },
                 disabled && { opacity: 0.4 },
                 style,
@@ -72,7 +93,7 @@ export function IconButton({
                 size={22}
                 color={color ?? (active ? c.accent : c.text)}
             />
-        </Pressable>
+        </AnimatedPressable>
     );
 }
 
@@ -89,10 +110,11 @@ export function ScreenHeader({
     close?: boolean;
     dragGesture?: ComponentProps<typeof GestureDetector>["gesture"];
 }) {
+    const ui = useUi();
     const goBack = useBackNavigation(onBack);
     const heading = (
         <Text
-            numberOfLines={1}
+            accessibilityLabel={title}
             accessibilityRole="header"
             style={ui.headerTitle}
         >
@@ -121,7 +143,9 @@ export function ScreenHeader({
                         {heading}
                     </View>
                 </GestureDetector>
-            ) : heading}
+            ) : (
+                heading
+            )}
             <View style={{ minWidth: 44, alignItems: "flex-end" }}>
                 {right}
             </View>
@@ -144,14 +168,18 @@ export function ActionButton({
     disabled?: boolean;
     loading?: boolean;
 }) {
+    const c = useMuzaloTheme();
+    const ui = useUi();
     const foreground =
         variant === "primary"
             ? c.onAccent
             : variant === "danger"
               ? c.danger
               : c.text;
+    const reducedMotion = useReducedMotion();
+    const [pressed, setPressed] = useState(false);
     return (
-        <Pressable
+        <AnimatedPressable
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityState={{
@@ -160,8 +188,14 @@ export function ActionButton({
             }}
             disabled={disabled || loading}
             onPress={onPress}
-            style={({ pressed }) => [
+            onPressIn={() => setPressed(true)}
+            onPressOut={() => setPressed(false)}
+            style={[
                 ui.button,
+                {
+                    transitionProperty: "opacity",
+                    transitionDuration: reducedMotion ? 0 : 100,
+                },
                 {
                     backgroundColor:
                         variant === "primary"
@@ -183,7 +217,7 @@ export function ActionButton({
             <Text
                 style={{
                     color: foreground,
-                    fontSize: 14,
+                    fontSize: 16,
                     fontWeight: "700",
                     flexShrink: 1,
                     textAlign: "center",
@@ -191,7 +225,7 @@ export function ActionButton({
             >
                 {label}
             </Text>
-        </Pressable>
+        </AnimatedPressable>
     );
 }
 
@@ -199,16 +233,43 @@ export function SearchField({
     value,
     onChangeText,
     placeholder = "Search music",
+    inputRef,
+    containerStyle,
 }: {
     value: string;
     onChangeText: (text: string) => void;
     placeholder?: string;
+    inputRef?: ComponentProps<typeof TextInput>["ref"];
+    containerStyle?: ViewStyle;
 }) {
+    const c = useMuzaloTheme();
+    const ui = useUi();
+    const [focused, setFocused] = useState(false);
     return (
-        <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-            <View style={ui.search}>
+        <View
+            style={[
+                {
+                    width: "100%",
+                    maxWidth: 760,
+                    alignSelf: "center",
+                    paddingHorizontal: 20,
+                    paddingVertical: 12,
+                },
+                containerStyle,
+            ]}
+        >
+            <View
+                style={[
+                    ui.search,
+                    { borderColor: focused ? c.accent : c.controlBorder },
+                ]}
+            >
                 <Ionicons name="search-outline" size={19} color={c.muted} />
                 <TextInput
+                    ref={inputRef}
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => setFocused(false)}
+                    keyboardAppearance={c.dark ? "dark" : "light"}
                     accessibilityLabel={placeholder}
                     value={value}
                     onChangeText={onChangeText}
@@ -221,7 +282,7 @@ export function SearchField({
                         flex: 1,
                         minWidth: 0,
                         color: c.text,
-                        fontSize: 15,
+                        fontSize: 16,
                         minHeight: 48,
                         paddingHorizontal: 10,
                         paddingVertical: 12,
@@ -245,14 +306,26 @@ export function FormField({
     style,
     ...props
 }: TextInputProps & { label: string }) {
+    const c = useMuzaloTheme();
+    const ui = useUi();
+    const [focused, setFocused] = useState(false);
     return (
         <View style={{ gap: 8 }}>
             <Text style={ui.label}>{label}</Text>
             <TextInput
+                keyboardAppearance={c.dark ? "dark" : "light"}
                 accessibilityLabel={label}
                 placeholderTextColor={c.muted}
                 selectionColor={c.accent}
                 {...props}
+                onFocus={(event) => {
+                    setFocused(true);
+                    props.onFocus?.(event);
+                }}
+                onBlur={(event) => {
+                    setFocused(false);
+                    props.onBlur?.(event);
+                }}
                 style={[
                     ui.input,
                     props.multiline && {
@@ -260,6 +333,7 @@ export function FormField({
                         textAlignVertical: "top",
                     },
                     style,
+                    { borderColor: focused ? c.accent : c.controlBorder },
                 ]}
             />
         </View>
@@ -277,13 +351,15 @@ export function Artwork({
     round?: boolean;
     icon?: AppIcon;
 }) {
+    const c = useMuzaloTheme();
     const [failed, setFailed] = useState<string | null>(null);
     return (
         <View
             style={{
                 width: size,
                 height: size,
-                borderRadius: round ? size / 2 : Math.min(24, size / 4),
+                borderRadius: round ? size / 2 : Math.min(12, size / 6),
+                borderCurve: "continuous",
                 borderWidth: 1,
                 borderColor: c.border,
                 overflow: "hidden",
@@ -297,8 +373,8 @@ export function Artwork({
                     source={{ uri }}
                     onError={() => setFailed(uri)}
                     style={{ width: size, height: size }}
-                    resizeMode="cover"
-                    accessibilityIgnoresInvertColors
+                    contentFit="cover"
+                    recyclingKey={uri}
                 />
             ) : (
                 <Ionicons
@@ -320,6 +396,8 @@ export function SongHeading({
     artist?: string | null;
     coverArt?: string | null;
 }) {
+    const c = useMuzaloTheme();
+    const ui = useUi();
     return (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
             <Artwork uri={coverArt} size={60} />
@@ -347,6 +425,8 @@ export function EmptyState({
     message?: string;
     icon?: AppIcon;
 }) {
+    const c = useMuzaloTheme();
+    const ui = useUi();
     return (
         <View
             style={{
@@ -393,6 +473,8 @@ export function EmptyState({
 }
 
 export function DetailRow({ label, value }: { label: string; value: string }) {
+    const c = useMuzaloTheme();
+    const ui = useUi();
     return (
         <View
             style={{
@@ -410,82 +492,103 @@ export function DetailRow({ label, value }: { label: string; value: string }) {
     );
 }
 
-export const ui = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: c.background },
-    content: {
-        width: "100%",
-        maxWidth: 640,
-        alignSelf: "center",
-        padding: 20,
-        paddingBottom: 40,
-        gap: 20,
-    },
-    card: {
-        padding: 16,
-        backgroundColor: c.surface,
-        borderRadius: 18,
-        borderWidth: 1,
-        borderColor: c.border,
-    },
-    header: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 8,
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-    },
-    headerTitle: {
-        flex: 1,
-        color: c.text,
-        fontSize: 17,
-        fontWeight: "600",
-        textAlign: "center",
-    },
-    iconButton: {
-        width: 44,
-        height: 44,
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: 14,
-    },
-    button: {
-        minHeight: 48,
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-        borderRadius: 14,
-        borderWidth: 1,
-        flexDirection: "row",
-        gap: 8,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    search: {
-        flexDirection: "row",
-        alignItems: "center",
-        paddingLeft: 14,
-        backgroundColor: c.surface,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: c.border,
-    },
-    input: {
-        minHeight: 50,
-        padding: 14,
-        color: c.text,
-        fontSize: 15,
-        lineHeight: 23,
-        borderRadius: 14,
-        backgroundColor: c.surface,
-        borderWidth: 1,
-        borderColor: c.border,
-    },
-    title: {
-        color: c.text,
-        fontSize: 26,
-        fontWeight: "700",
-        letterSpacing: -0.5,
-    },
-    body: { color: c.text, fontSize: 14, lineHeight: 22 },
-    muted: { color: c.muted, fontSize: 13, lineHeight: 20 },
-    label: { color: c.muted, fontSize: 12, fontWeight: "500" },
-});
+const createUi = (c: MuzaloTheme) =>
+    StyleSheet.create({
+        screen: { flex: 1, backgroundColor: c.background },
+        content: {
+            width: "100%",
+            maxWidth: 640,
+            alignSelf: "center",
+            padding: spacing.xl,
+            paddingBottom: 40,
+            gap: spacing.xl,
+        },
+        card: {
+            padding: 16,
+            backgroundColor: c.surface,
+            borderRadius: radius.surface,
+            borderCurve: "continuous",
+            borderWidth: 1,
+            borderColor: c.border,
+        },
+        header: {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 8,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+        },
+        headerTitle: {
+            flex: 1,
+            color: c.text,
+            fontSize: 17,
+            fontWeight: "600",
+            textAlign: "center",
+        },
+        iconButton: {
+            width: 48,
+            height: 48,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: radius.control,
+        },
+        button: {
+            minHeight: 48,
+            paddingHorizontal: 16,
+            paddingVertical: 12,
+            borderRadius: radius.control,
+            borderCurve: "continuous",
+            borderWidth: 1,
+            flexDirection: "row",
+            gap: 8,
+            alignItems: "center",
+            justifyContent: "center",
+        },
+        search: {
+            flexDirection: "row",
+            alignItems: "center",
+            paddingLeft: 14,
+            backgroundColor: c.surface,
+            borderRadius: radius.control,
+            borderWidth: 1,
+            borderColor: c.border,
+        },
+        input: {
+            minHeight: 50,
+            padding: 14,
+            color: c.text,
+            fontSize: 16,
+            lineHeight: 24,
+            borderRadius: radius.control,
+            backgroundColor: c.surface,
+            borderWidth: 1,
+            borderColor: c.border,
+        },
+        title: {
+            color: c.text,
+            fontSize: typeScale.title,
+            fontWeight: "700",
+            letterSpacing: -0.5,
+        },
+        body: { color: c.text, fontSize: typeScale.body, lineHeight: 24 },
+        muted: {
+            color: c.muted,
+            fontSize: typeScale.secondary,
+            lineHeight: 22,
+        },
+        label: {
+            color: c.muted,
+            fontSize: typeScale.label,
+            lineHeight: 20,
+            fontWeight: "500",
+        },
+    });
+
+const themedStyles = {
+    light: createUi(palettes.light),
+    dark: createUi(palettes.dark),
+};
+export function useUi() {
+    const theme = useMuzaloTheme();
+    return themedStyles[theme.dark ? "dark" : "light"];
+}

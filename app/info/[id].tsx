@@ -1,5 +1,5 @@
 import SongScreen from "@/components/SongScreen";
-import { ActionButton, DetailRow, ui } from "@/components/ui";
+import { ActionButton, DetailRow, useUi } from "@/components/ui";
 import { useSongDetails } from "@/hooks/useSongDetails";
 import formatDuration from "@/tools/formatDuration";
 import { handleFetchingLyrics } from "@/tools/handleFetchingLyrics";
@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Alert, View } from "react-native";
 
 export default function SongInfoScreen() {
+  const ui = useUi();
     const { id } = useLocalSearchParams<{ id: string }>();
     const { song, loading, error, refresh } = useSongDetails(id);
     const router = useRouter();

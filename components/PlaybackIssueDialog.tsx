@@ -1,4 +1,5 @@
-import { muzaloTheme as c } from "@/constants/tokens";
+import { useReducedMotion } from "react-native-reanimated";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { removeSong } from "@/tools/db";
 import { songKey } from "@/tools/playbackQueue";
 import { usePlayerStore, usePlaylistStore } from "@/tools/store/usePlayerStore";
@@ -8,9 +9,12 @@ import { useState } from "react";
 import { Alert, Modal, ScrollView, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { toast } from "sonner-native";
-import { ActionButton, IconButton, ui } from "./ui";
+import { ActionButton, IconButton, useUi } from "./ui";
 
 export default function PlaybackIssueDialog() {
+  const c = useMuzaloTheme();
+  const reducedMotion = useReducedMotion();
+  const ui = useUi();
   const issue = usePlayerStore((state) => state.playbackError);
   const dismiss = usePlayerStore((state) => state.dismissPlaybackError);
   const queue = usePlayerStore((state) => state.queue);
@@ -70,7 +74,7 @@ export default function PlaybackIssueDialog() {
     <Modal
       visible={!!issue}
       transparent
-      animationType="fade"
+      animationType={reducedMotion ? "none" : "fade"}
       onRequestClose={busy ? undefined : dismiss}
     >
       <GestureHandlerRootView
@@ -78,7 +82,7 @@ export default function PlaybackIssueDialog() {
           flex: 1,
           justifyContent: "center",
           padding: 20,
-          backgroundColor: "rgba(0,0,0,0.7)",
+          backgroundColor: c.scrim,
         }}
       >
         <View

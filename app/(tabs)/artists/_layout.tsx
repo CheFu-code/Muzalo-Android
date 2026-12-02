@@ -1,14 +1,16 @@
-import { muzaloTheme } from "@/constants/tokens";
-import { StackScreenWithSearchBar } from "@/constants/layouts";
+import { useMuzaloTheme } from "@/constants/tokens";
+import { useStackScreenOptions } from "@/constants/layouts";
 import { Stack } from "expo-router";
 import React from "react";
 
 const ArtistsScreenLayout = () => {
+  const muzaloTheme = useMuzaloTheme();
+  const StackScreenWithSearchBar = useStackScreenOptions();
   return (
     <Stack
       screenOptions={{
         contentStyle: { backgroundColor: muzaloTheme.background },
-        statusBarStyle: "light",
+        statusBarStyle: muzaloTheme.dark ? "light" : "dark",
       }}
     >
       <Stack.Screen

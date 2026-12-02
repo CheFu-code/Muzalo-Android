@@ -1,13 +1,15 @@
-import { muzaloTheme as c } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { Ionicons } from "@expo/vector-icons";
 import { Alert, Linking, Text, View } from "react-native";
-import { ActionButton, Screen, ui } from "./ui";
+import { ActionButton, Screen, useUi } from "./ui";
 
 export default function StartupRecoveryScreen({
   onRetry,
 }: {
   onRetry: () => void;
 }) {
+  const c = useMuzaloTheme();
+  const ui = useUi();
   return (
     <Screen edges={["top", "left", "right", "bottom"]}>
       <View style={{ flex: 1, justifyContent: "center", padding: 28, gap: 16 }}>

@@ -1,7 +1,7 @@
 import {
-  MINI_PLAYER_HEIGHT,
+  useMiniPlayerHeight,
   TAB_BAR_HEIGHT,
-  muzaloTheme as c,
+  useMuzaloTheme,
 } from "@/constants/tokens";
 import formatDuration from "@/tools/formatDuration";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
@@ -11,7 +11,7 @@ import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import QueueControls from "./QueueControls";
 import TracksList from "./TracksList";
-import { AppIcon, Artwork, EmptyState, SearchField, ui } from "./ui";
+import { AppIcon, Artwork, EmptyState, SearchField, useUi } from "./ui";
 
 export default function CollectionTracks({
   title,
@@ -36,6 +36,9 @@ export default function CollectionTracks({
   reservePlayerSpace?: boolean;
   icon?: AppIcon;
 }) {
+  const MINI_PLAYER_HEIGHT = useMiniPlayerHeight();
+  const c = useMuzaloTheme();
+  const ui = useUi();
   const [search, setSearch] = useState("");
   const insets = useSafeAreaInsets();
   const hasCurrentSong = usePlayerStore((state) => Boolean(state.currentSong));

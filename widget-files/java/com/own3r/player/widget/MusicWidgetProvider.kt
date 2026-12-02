@@ -199,7 +199,7 @@ class MusicWidgetProvider : AppWidgetProvider() {
         private fun sendEventToReactNative(context: Context, eventName: String): Boolean {
             return try {
                 val app = context.applicationContext as? ReactApplication ?: return false
-                val reactContext = app.reactNativeHost.reactInstanceManager.currentReactContext
+                val reactContext = app.reactHost?.currentReactContext
                 if (reactContext != null && reactContext.hasActiveReactInstance()) {
                     reactContext
                         .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)

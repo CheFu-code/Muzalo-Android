@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { Song } from "@/types/types";
 import LoadingScreen from "./LoadingScreen";
-import { EmptyState, Screen, ScreenHeader, SongHeading, ui } from "./ui";
+import { EmptyState, Screen, ScreenHeader, SongHeading, useUi } from "./ui";
 
 export default function SongScreen({
   title,
@@ -19,6 +19,7 @@ export default function SongScreen({
   headerRight?: ReactNode;
   children: ReactNode;
 }) {
+  const ui = useUi();
   return (
     <Screen edges={["top", "left", "right", "bottom"]}>
       <ScreenHeader title={title} right={!loading && song ? headerRight : undefined} />

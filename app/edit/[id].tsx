@@ -1,6 +1,6 @@
 import SongScreen from "@/components/SongScreen";
-import { FormField, ui } from "@/components/ui";
-import { muzaloTheme } from "@/constants/tokens";
+import { FormField, useUi } from "@/components/ui";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { useSongDetails } from "@/hooks/useSongDetails";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -9,6 +9,8 @@ import { ActivityIndicator, Alert, Text } from "react-native";
 import { Pressable } from "react-native-gesture-handler";
 
 export default function EditSongScreen() {
+  const ui = useUi();
+  const muzaloTheme = useMuzaloTheme();
     const { id } = useLocalSearchParams<{ id: string }>();
     const { song, loading, error } = useSongDetails(id);
     const editSong = usePlayerStore((s) => s.editSong);

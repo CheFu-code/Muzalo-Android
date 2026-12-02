@@ -1,9 +1,11 @@
-import { muzaloTheme } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 
-const LoadingScreen = () => (
+const LoadingScreen = () => {
+  const muzaloTheme = useMuzaloTheme();
+  return ((
   <View
     style={{
       flex: 1,
@@ -54,6 +56,7 @@ const LoadingScreen = () => (
       accessibilityLabel="Loading music"
     />
   </View>
-);
+));
+};
 
 export default LoadingScreen;

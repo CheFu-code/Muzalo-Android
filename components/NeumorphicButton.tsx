@@ -1,4 +1,4 @@
-import { muzaloTheme as c } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { Ionicons } from "@expo/vector-icons";
 import { GestureResponderEvent, TouchableOpacity } from "react-native";
 interface Props {
@@ -7,6 +7,7 @@ interface Props {
   style?: string;
 }
 export default function NeumorphicButton({ icon, onPress }: Props) {
+  const c = useMuzaloTheme();
   return (
     <TouchableOpacity
       accessibilityRole="button"

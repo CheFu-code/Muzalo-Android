@@ -89,5 +89,6 @@ yarn-error.*
 *.md
 !README.md
 !docs/device-music-library.md
+!docs/ui-ux-audit.md
 
 .env.local

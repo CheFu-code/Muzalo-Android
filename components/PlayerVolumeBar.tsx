@@ -1,9 +1,10 @@
-import { muzaloTheme as c } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
 import Slider from "@react-native-community/slider";
 import { View } from "react-native";
 import { IconButton } from "./ui";
 export default function PlayerVolumeBar() {
+  const c = useMuzaloTheme();
   const volume = usePlayerStore((s) => s.volume);
   const setVolume = usePlayerStore((s) => s.setVolume);
   return (

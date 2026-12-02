@@ -1,5 +1,6 @@
+import { useReducedMotion } from "react-native-reanimated";
 import { unknownTrackImageUri } from "@/constants/images";
-import { muzaloTheme } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { fetchLyrics } from "@/tools/fetchLyrics";
 import { usePlayerStore, usePlaylistStore } from "@/tools/store/usePlayerStore";
 import { Song } from "@/types/types";
@@ -48,6 +49,8 @@ const TrackShortcutsMenu = ({
     isInPlaylist,
     playlistId,
 }: TrackShortcutsMenuProps) => {
+  const muzaloTheme = useMuzaloTheme();
+  const reducedMotion = useReducedMotion();
     const router = useRouter();
     const insets = useSafeAreaInsets();
     const { height } = useWindowDimensions();
@@ -233,7 +236,7 @@ const TrackShortcutsMenu = ({
             <Modal
                 visible={visible}
                 transparent
-                animationType="slide"
+                animationType={reducedMotion ? "none" : "slide"}
                 statusBarTranslucent
                 navigationBarTranslucent
                 onRequestClose={dismiss}
@@ -243,14 +246,14 @@ const TrackShortcutsMenu = ({
                         flex: 1,
                         justifyContent: "flex-end",
                         alignItems: "center",
-                        backgroundColor: "rgba(0,0,0,0.65)",
+                        backgroundColor: muzaloTheme.scrim,
                         paddingHorizontal: 12,
                     }}
                 >
                     <Pressable
                         accessibilityLabel="Dismiss track options"
                         accessibilityRole="button"
-                        style={StyleSheet.absoluteFillObject}
+                        style={StyleSheet.absoluteFill}
                         onPress={dismiss}
                     />
                     <View
@@ -351,7 +354,7 @@ const TrackShortcutsMenu = ({
                                 const disabled =
                                     action.disabled || busyAction !== null;
                                 const color = action.destructive
-                                    ? "#F1A8A8"
+                                    ? muzaloTheme.danger
                                     : muzaloTheme.text;
                                 return (
                                     <TouchableOpacity
@@ -387,7 +390,7 @@ const TrackShortcutsMenu = ({
                                                 justifyContent: "center",
                                                 backgroundColor:
                                                     action.destructive
-                                                        ? "#322327"
+                                                        ? muzaloTheme.dangerSoft
                                                         : muzaloTheme.raised,
                                             }}
                                         >

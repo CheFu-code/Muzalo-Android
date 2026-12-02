@@ -1,13 +1,12 @@
 import FloatingPlayer from "@/components/FloatingPlayer";
-import { TAB_BAR_HEIGHT, muzaloTheme } from "@/constants/tokens";
-import { Ionicons } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
+import { TAB_BAR_HEIGHT, useMuzaloTheme } from "@/constants/tokens";
+import { NativeIcon as Ionicons } from "@/components/native-icon";
 import { Tabs } from "expo-router";
 import React from "react";
-import { StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const TabsNavigation = () => {
+  const muzaloTheme = useMuzaloTheme();
   const insets = useSafeAreaInsets();
   return (
     <>
@@ -16,13 +15,12 @@ const TabsNavigation = () => {
         screenOptions={{
           tabBarActiveTintColor: muzaloTheme.accent,
           tabBarInactiveTintColor: muzaloTheme.muted,
-          tabBarLabelStyle: { fontSize: 11, fontWeight: "600", marginTop: 2 },
+          tabBarLabelStyle: { fontSize: 12, fontWeight: "600", marginTop: 2 },
           tabBarItemStyle: { paddingTop: 7 },
           headerShown: false,
           tabBarStyle: {
             position: "absolute",
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
+
             borderTopWidth: 1,
             borderTopColor: muzaloTheme.border,
             paddingBottom: insets.bottom,
@@ -30,20 +28,6 @@ const TabsNavigation = () => {
             zIndex: 10,
             backgroundColor: muzaloTheme.background,
           },
-          tabBarBackground: () => (
-            <BlurView
-              intensity={40}
-              tint="dark"
-              style={[
-                StyleSheet.absoluteFillObject,
-                {
-                  borderTopLeftRadius: 20,
-                  borderTopRightRadius: 20,
-                  overflow: "hidden",
-                },
-              ]}
-            />
-          ),
         }}
       >
         <Tabs.Screen
@@ -54,7 +38,7 @@ const TabsNavigation = () => {
               <Ionicons
                 name={focused ? "heart" : "heart-outline"}
                 size={22}
-                color={color}
+                color={color ?? muzaloTheme.muted}
               />
             ),
           }}
@@ -67,7 +51,7 @@ const TabsNavigation = () => {
               <Ionicons
                 name={focused ? "albums" : "albums-outline"}
                 size={22}
-                color={color}
+                color={color ?? muzaloTheme.muted}
               />
             ),
           }}
@@ -80,7 +64,7 @@ const TabsNavigation = () => {
               <Ionicons
                 name={focused ? "musical-notes" : "musical-notes-outline"}
                 size={22}
-                color={color}
+                color={color ?? muzaloTheme.muted}
               />
             ),
           }}
@@ -93,7 +77,7 @@ const TabsNavigation = () => {
               <Ionicons
                 name={focused ? "people" : "people-outline"}
                 size={22}
-                color={color}
+                color={color ?? muzaloTheme.muted}
               />
             ),
           }}

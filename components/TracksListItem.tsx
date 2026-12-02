@@ -1,10 +1,10 @@
-import { unknownTrackImageUri } from "@/constants/images";
-import { muzaloTheme } from "@/constants/tokens";
+import { Artwork } from "@/components/ui";
+import { useMuzaloTheme } from "@/constants/tokens";
 import formatDuration from "@/tools/formatDuration";
 import { Song } from "@/types/types";
-import { Entypo, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import React, { memo } from "react";
-import { Image, Text, TouchableHighlight, View } from "react-native";
+import { Text, TouchableHighlight, View } from "react-native";
 import TrackShortcutsMenu from "./TrackShortcutsMenu";
 
 export type TrackListItemProps = {
@@ -39,6 +39,7 @@ const TracksListItem = memo(
     isInPlaylist,
     playlistId,
   }: TrackListItemProps) => {
+  const muzaloTheme = useMuzaloTheme();
     const duration =
       Number.isFinite(track.duration) && track.duration > 0
         ? formatDuration(track.duration)
@@ -70,15 +71,16 @@ const TracksListItem = memo(
     return (
       <TouchableHighlight
         style={{
-          height: 66,
+          minHeight: 72,
           paddingHorizontal: 16,
-          paddingVertical: 8,
+          paddingVertical: 10,
           borderLeftWidth: 3,
           borderLeftColor: isActive ? muzaloTheme.accent : "transparent",
           backgroundColor: isActive ? muzaloTheme.accentSoft : "transparent",
         }}
         underlayColor={muzaloTheme.surface}
         accessibilityRole="button"
+        accessibilityState={{ selected: isActive }}
         accessibilityLabel={`Play ${track.title || "Unknown title"} by ${track.artist || "Unknown artist"}${duration ? `, duration ${duration}` : ""}`}
         onPress={() => {
           handlePlaySong(track);
@@ -86,17 +88,7 @@ const TracksListItem = memo(
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <View>
-            <Image
-              source={{
-                uri: track.coverArt ?? unknownTrackImageUri,
-              }}
-              style={{
-                width: 50,
-                height: 50,
-                borderRadius: 12,
-                opacity: isActive ? 0.65 : 1,
-              }}
-            />
+            <Artwork uri={track.coverArt} size={48} />
             {isActive && (
               <View
                 style={{
@@ -138,7 +130,7 @@ const TracksListItem = memo(
               <Text
                 style={{
                   color: muzaloTheme.muted,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontVariant: ["tabular-nums"],
                 }}
               >
@@ -159,13 +151,13 @@ const TracksListItem = memo(
                   gap: 3,
                 }}
               >
-                <Entypo
-                  name="dots-three-horizontal"
+                <Ionicons
+                  name="ellipsis-horizontal"
                   size={18}
                   color={muzaloTheme.muted}
                 />
                 {duration && (
-                  <Text style={{ color: muzaloTheme.muted, fontSize: 11, lineHeight: 14, fontVariant: ["tabular-nums"] }}>
+                  <Text style={{ color: muzaloTheme.muted, fontSize: 12, lineHeight: 14, fontVariant: ["tabular-nums"] }}>
                     {duration}
                   </Text>
                 )}

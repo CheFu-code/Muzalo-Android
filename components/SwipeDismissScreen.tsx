@@ -5,6 +5,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
+  ReduceMotion,
 } from "react-native-reanimated";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { Screen, ScreenHeader } from "./ui";
@@ -32,7 +33,7 @@ export default function SwipeDismissScreen({
     .onEnd((e) => {
       if (e.translationY > 130 || (e.translationY > 40 && e.velocityY > 900))
         runOnJS(dismiss)();
-      else y.value = withSpring(0, { damping: 20, stiffness: 180 });
+      else y.value = withSpring(0, { duration: 400, dampingRatio: 0.8, velocity: e.velocityY, reduceMotion: ReduceMotion.System });
     });
   const style = useAnimatedStyle(() => ({
     transform: [{ translateY: y.value }],

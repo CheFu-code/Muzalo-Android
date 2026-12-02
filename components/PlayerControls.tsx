@@ -1,6 +1,6 @@
-import { muzaloTheme as c } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
-import { FontAwesome6 } from "@expo/vector-icons";
+import { NativeIcon } from "@/components/native-icon";
 import React, { useEffect, useRef } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 
@@ -18,8 +18,9 @@ export const PlayPauseButton = ({
   classNames,
   iconSize = 30,
   text,
-  color = c.text,
+  color,
 }: PlayerButtonsProps) => {
+  const c = useMuzaloTheme();
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const playPauseMusic = usePlayerStore((s) => s.playPauseMusic);
 
@@ -32,23 +33,23 @@ export const PlayPauseButton = ({
       onPress={handlePlayPause}
       className={classNames}
       style={{
-        minWidth: 44,
-        minHeight: 44,
+        minWidth: 48,
+        minHeight: 48,
         alignItems: "center",
         justifyContent: "center",
       }}
       accessibilityRole="button"
       accessibilityLabel={isPlaying ? "Pause" : "Play"}
     >
-      <View className="flex-row justify-center items-center">
-        <FontAwesome6
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+        <NativeIcon
           name={isPlaying ? "pause" : "play"}
           size={iconSize}
-          color={color}
+          color={color ?? c.text}
           style={{ width: iconSize, textAlign: "center" }}
         />
         {text && (
-          <Text className="text-white font-semibold text-lg text-center ml-2">
+          <Text style={{ color: color ?? c.text, fontWeight: "600", fontSize: 16, marginLeft: 8 }}>
             {isPlaying ? "Pause" : "Play"}
           </Text>
         )}
@@ -61,6 +62,7 @@ export const SkipToLastButton = ({
   classNames,
   iconSize = 30,
 }: PlayerButtonsProps) => {
+  const c = useMuzaloTheme();
   const playAnotherSongInQueue = usePlayerStore(
     (s) => s.playAnotherSongInQueue
   );
@@ -130,8 +132,8 @@ export const SkipToLastButton = ({
       onPressOut={onPressOut}
       className={classNames}
       style={{
-        minWidth: 44,
-        minHeight: 44,
+        minWidth: 48,
+        minHeight: 48,
         alignItems: "center",
         justifyContent: "center",
       }}
@@ -140,8 +142,8 @@ export const SkipToLastButton = ({
       accessibilityHint="Hold to seek backwards"
       activeOpacity={0.7}
     >
-      <View className="flex-row justify-center items-center">
-        <FontAwesome6 name="backward-step" size={iconSize} color="#fff" />
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+        <NativeIcon name="play-skip-back" size={iconSize} color={c.text} />
       </View>
     </TouchableOpacity>
   );
@@ -151,6 +153,7 @@ export const SkipToNextButton = ({
   classNames,
   iconSize = 30,
 }: PlayerButtonsProps) => {
+  const c = useMuzaloTheme();
   const playAnotherSongInQueue = usePlayerStore(
     (s) => s.playAnotherSongInQueue
   );
@@ -213,8 +216,8 @@ export const SkipToNextButton = ({
       onPressOut={onPressOut}
       className={classNames}
       style={{
-        minWidth: 44,
-        minHeight: 44,
+        minWidth: 48,
+        minHeight: 48,
         alignItems: "center",
         justifyContent: "center",
       }}
@@ -223,8 +226,8 @@ export const SkipToNextButton = ({
       accessibilityHint="Hold to seek forwards"
       activeOpacity={0.7}
     >
-      <View className="flex-row justify-center items-center">
-        <FontAwesome6 name="forward-step" size={iconSize} color="#fff" />
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+        <NativeIcon name="play-skip-forward" size={iconSize} color={c.text} />
       </View>
     </TouchableOpacity>
   );
@@ -233,6 +236,7 @@ export const ShuffleHandler = ({
   classNames,
   iconSize,
 }: PlayerButtonsProps) => {
+  const c = useMuzaloTheme();
   const shuffle = usePlayerStore((s) => s.shuffle);
   const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
 
@@ -244,14 +248,13 @@ export const ShuffleHandler = ({
       onPress={toggleShuffle}
       className={classNames}
       style={{
-        minWidth: 44,
-        minHeight: 44,
+        minWidth: 48,
+        minHeight: 48,
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      <FontAwesome6
-        className="text-center"
+      <NativeIcon
         name="shuffle"
         size={iconSize}
         color={shuffle ? c.accent : c.muted}
@@ -261,6 +264,7 @@ export const ShuffleHandler = ({
 };
 
 export const RepeatHandler = ({ classNames, iconSize }: PlayerButtonsProps) => {
+  const c = useMuzaloTheme();
   const repeat = usePlayerStore((s) => s.repeat);
   const toggleRepeat = usePlayerStore((s) => s.toggleRepeat);
 
@@ -270,24 +274,27 @@ export const RepeatHandler = ({ classNames, iconSize }: PlayerButtonsProps) => {
       accessibilityLabel={"Repeat: " + repeat}
       accessibilityState={{ selected: repeat !== "off" }}
       style={{
-        minWidth: 44,
-        minHeight: 44,
+        minWidth: 48,
+        minHeight: 48,
         alignItems: "center",
         justifyContent: "center",
       }}
       onPress={toggleRepeat}
       className={`relative ${classNames}`}
     >
-      <FontAwesome6
-        className="text-center"
+      <NativeIcon
         name="repeat"
         size={iconSize}
         color={repeat === "off" ? c.muted : c.accent}
       />
       {repeat === "one" && (
         <View
-          className="absolute bg-white rounded-full items-center justify-center"
           style={{
+            position: "absolute",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 8,
+            backgroundColor: c.accent,
             width: 14,
             height: 14,
             top: "50%",
@@ -295,7 +302,7 @@ export const RepeatHandler = ({ classNames, iconSize }: PlayerButtonsProps) => {
             transform: [{ translateX: -7 }, { translateY: -7 }], // centers the circle
           }}
         >
-          <Text className="text-[10px] font-bold text-black">1</Text>
+          <Text style={{ fontSize: 10, fontWeight: "700", color: c.onAccent }}>1</Text>
         </View>
       )}
     </TouchableOpacity>

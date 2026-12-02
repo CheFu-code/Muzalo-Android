@@ -1,8 +1,14 @@
+import { useReducedMotion } from "react-native-reanimated";
+import {
+  ThemeProvider,
+  DarkTheme,
+  DefaultTheme,
+} from "expo-router/react-navigation";
 import PlayerBinder from "@/components/PlayerBinder";
 import PlaybackIssueDialog from "@/components/PlaybackIssueDialog";
 import LoadingScreen from "@/components/LoadingScreen";
 import StartupRecoveryScreen from "@/components/StartupRecoveryScreen";
-import { muzaloTheme } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
@@ -19,10 +25,10 @@ import "../global.css";
 
 import playbackService from "@/service";
 import { useAppShortcuts } from "@/tools/useAppShortcuts";
-import * as Sentry from '@sentry/react-native';
+import * as Sentry from "@sentry/react-native";
 
 Sentry.init({
-  dsn: 'https://7113eec9646ecf5dd92ebd06659acd7f@o4512011915296768.ingest.de.sentry.io/4512344504270928',
+  dsn: "https://7113eec9646ecf5dd92ebd06659acd7f@o4512011915296768.ingest.de.sentry.io/4512344504270928",
 
   // Keep startup reporting minimal: optional native replay/feedback integrations
   // can fail before the first screen renders on some Android devices.
@@ -33,6 +39,20 @@ Sentry.init({
 TrackPlayer.registerPlaybackService(() => playbackService);
 
 export default Sentry.wrap(function Layout() {
+  const muzaloTheme = useMuzaloTheme();
+  const reducedMotion = useReducedMotion();
+  const navigationBase = muzaloTheme.dark ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...navigationBase,
+    colors: {
+      ...navigationBase.colors,
+      primary: muzaloTheme.accent,
+      background: muzaloTheme.background,
+      card: muzaloTheme.surface,
+      text: muzaloTheme.text,
+      border: muzaloTheme.border,
+    },
+  };
   const [startup, setStartup] = useState<"loading" | "ready" | "error">(
     "loading",
   );
@@ -75,107 +95,114 @@ export default Sentry.wrap(function Layout() {
   }
 
   return (
-    <SafeAreaProvider>
-      <GestureHandlerRootView
-        style={{ flex: 1, backgroundColor: muzaloTheme.background }}
-        onLayout={() => {
-          // Recovery must be visible even when the navigator cannot mount yet.
-          void SplashScreen.hideAsync().catch((error) => console.warn("Could not hide the launch screen", error));
-        }}
-      >
-        {startup === "ready" ? (
-          <>
-            <PlayerBinder />
-            <Stack
-              screenOptions={{
-                statusBarStyle: "light",
-                contentStyle: { backgroundColor: muzaloTheme.background },
-              }}
-            >
-              <Stack.Screen
-                name="(tabs)"
-                options={{ headerShown: false, headerTitleAlign: "center" }}
-              />
-              <Stack.Screen
-                name="Playing"
-                options={{
-                  presentation:
-                    Platform.OS === "android" ? "modal" : "transparentModal",
-                  gestureEnabled: false,
-                  animationDuration: 100,
-                  headerShown: false,
-                  animation: "slide_from_bottom",
+    <ThemeProvider value={navigationTheme}>
+      <SafeAreaProvider>
+        <GestureHandlerRootView
+          style={{ flex: 1, backgroundColor: muzaloTheme.background }}
+          onLayout={() => {
+            // Recovery must be visible even when the navigator cannot mount yet.
+            void SplashScreen.hideAsync().catch((error) =>
+              console.warn("Could not hide the launch screen", error),
+            );
+          }}
+        >
+          {startup === "ready" ? (
+            <>
+              <PlayerBinder />
+              <Stack
+                screenOptions={{
+                  statusBarStyle: muzaloTheme.dark ? "light" : "dark",
+                  animation: reducedMotion ? "fade" : "default",
+                  contentStyle: { backgroundColor: muzaloTheme.background },
                 }}
-              />
-              <Stack.Screen
-                name="Queue"
-                options={{
-                  presentation:
-                    Platform.OS === "android" ? "modal" : "transparentModal",
-                  gestureEnabled: false,
-                  animationDuration: 100,
-                  headerShown: false,
-                  animation: "slide_from_bottom",
-                }}
-              />
-              <Stack.Screen
-                name="(modals)/addToPlaylist"
-                options={{
-                  presentation:
-                    Platform.OS === "android" ? "modal" : "transparentModal",
-                  gestureEnabled: false,
-                  animationDuration: 100,
-                  headerShown: false,
-                  animation: "slide_from_bottom", // smoother exit
-                }}
-              />
+              >
+                <Stack.Screen
+                  name="(tabs)"
+                  options={{ headerShown: false, headerTitleAlign: "center" }}
+                />
+                <Stack.Screen
+                  name="Playing"
+                  options={{
+                    presentation:
+                      Platform.OS === "android" ? "modal" : "transparentModal",
+                    gestureEnabled: false,
+                    headerShown: false,
+                    animation: reducedMotion ? "fade" : "slide_from_bottom",
+                  }}
+                />
+                <Stack.Screen
+                  name="Queue"
+                  options={{
+                    presentation:
+                      Platform.OS === "android" ? "modal" : "transparentModal",
+                    gestureEnabled: false,
+                    headerShown: false,
+                    animation: reducedMotion ? "fade" : "slide_from_bottom",
+                  }}
+                />
+                <Stack.Screen
+                  name="(modals)/addToPlaylist"
+                  options={{
+                    presentation:
+                      Platform.OS === "android" ? "modal" : "transparentModal",
+                    gestureEnabled: false,
+                    headerShown: false,
+                    animation: reducedMotion ? "fade" : "slide_from_bottom", // smoother exit
+                  }}
+                />
 
-              <Stack.Screen
-                name="info"
-                options={{ headerShown: false, headerTitleAlign: "center" }}
-              />
+                <Stack.Screen
+                  name="info"
+                  options={{ headerShown: false, headerTitleAlign: "center" }}
+                />
 
-              <Stack.Screen
-                name="lyrics"
-                options={{
-                  headerShown: false,
-                }}
-              />
+                <Stack.Screen
+                  name="lyrics"
+                  options={{
+                    headerShown: false,
+                  }}
+                />
 
-              <Stack.Screen
-                name="edit"
-                options={{
-                  headerShown: false,
-                }}
-              />
+                <Stack.Screen
+                  name="edit"
+                  options={{
+                    headerShown: false,
+                  }}
+                />
 
-              <Stack.Screen
-                name="album"
-                options={{
-                  headerShown: false,
-                }}
-              />
+                <Stack.Screen
+                  name="album"
+                  options={{
+                    headerShown: false,
+                  }}
+                />
 
-              <Stack.Screen name="settings" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="notification.click"
-                options={{
-                  headerShown: false,
-                }}
-              />
-            </Stack>
-            <PlaybackIssueDialog />
-          </>
-        ) : startup === "error" ? (
-          <StartupRecoveryScreen
-            onRetry={() => setRetry((value) => value + 1)}
+                <Stack.Screen
+                  name="settings"
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="notification.click"
+                  options={{
+                    headerShown: false,
+                  }}
+                />
+              </Stack>
+              <PlaybackIssueDialog />
+            </>
+          ) : startup === "error" ? (
+            <StartupRecoveryScreen
+              onRetry={() => setRetry((value) => value + 1)}
+            />
+          ) : (
+            <LoadingScreen />
+          )}
+          <StatusBar
+            barStyle={muzaloTheme.dark ? "light-content" : "dark-content"}
           />
-        ) : (
-          <LoadingScreen />
-        )}
-        <StatusBar barStyle="light-content" />
-        <Toaster position="top-center" richColors />
-      </GestureHandlerRootView>
-    </SafeAreaProvider>
+          <Toaster position="top-center" richColors />
+        </GestureHandlerRootView>
+      </SafeAreaProvider>
+    </ThemeProvider>
   );
 });

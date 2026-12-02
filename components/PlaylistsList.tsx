@@ -1,4 +1,4 @@
-import { muzaloTheme } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { Playlist } from "@/types/types";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -23,7 +23,10 @@ type PlaylistsListProps = Omit<
   searchQuery?: string;
 };
 
-const ItemDivider = () => <View style={{ height: StyleSheet.hairlineWidth, marginLeft: 56, backgroundColor: muzaloTheme.border, opacity: 0.6 }} />;
+const ItemDivider = () => {
+  const muzaloTheme = useMuzaloTheme();
+  return (<View style={{ height: StyleSheet.hairlineWidth, marginLeft: 56, backgroundColor: muzaloTheme.border, opacity: 0.6 }} />);
+};
 
 const PlaylistsList = ({
   playlists,
@@ -34,6 +37,7 @@ const PlaylistsList = ({
   contentContainerStyle,
   ...flatListProps
 }: PlaylistsListProps) => {
+  const muzaloTheme = useMuzaloTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const isSearching = searchQuery.trim().length > 0;
@@ -44,16 +48,17 @@ const PlaylistsList = ({
   return (
     <FlatList
       {...flatListProps}
-      style={[{ flex: 1 }, style]}
+      style={[{ flex: 1, width: "100%", maxWidth: 760, alignSelf: "center" }, style]}
       contentContainerStyle={[
         {
-          paddingHorizontal: 16,
+          paddingHorizontal: 20,
           paddingTop: 4,
           paddingBottom: insets.bottom + 24,
           flexGrow: 1,
         },
         contentContainerStyle,
       ]}
+      contentInsetAdjustmentBehavior="automatic"
       data={playlists}
       keyExtractor={(item) => item.id}
       ItemSeparatorComponent={ItemDivider}

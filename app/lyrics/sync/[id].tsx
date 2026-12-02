@@ -1,3 +1,4 @@
+import { useReducedMotion } from "react-native-reanimated";
 import LoadingScreen from "@/components/LoadingScreen";
 import { PlayPauseButton } from "@/components/PlayerControls";
 import {
@@ -7,9 +8,9 @@ import {
   Screen,
   ScreenHeader,
   SongHeading,
-  ui,
+  useUi,
 } from "@/components/ui";
-import { muzaloTheme as c } from "@/constants/tokens";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { useSongDetails } from "@/hooks/useSongDetails";
 import { formatLRC, formatTimestamp, parseLRC } from "@/tools/parseLyrics";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
@@ -20,6 +21,9 @@ import TrackPlayer, { useProgress } from "react-native-track-player";
 
 type TimedLine = { index: number; time: number; text: string };
 export default function SyncLyricsScreen() {
+  const ui = useUi();
+  const c = useMuzaloTheme();
+  const reducedMotion = useReducedMotion();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { song, loading, error } = useSongDetails(id);
   const current = usePlayerStore((s) => s.currentSong);
@@ -78,7 +82,7 @@ export default function SyncLyricsScreen() {
         list.current?.scrollToIndex({
           index: index + 1,
           viewPosition: 0.4,
-          animated: true,
+          animated: !reducedMotion,
         });
     } catch {
       Alert.alert("Could not mark this line", "Please try again.");
@@ -168,7 +172,7 @@ export default function SyncLyricsScreen() {
             onScrollToIndexFailed={({ index, averageItemLength }) =>
               list.current?.scrollToOffset({
                 offset: index * averageItemLength,
-                animated: true,
+                animated: !reducedMotion,
               })
             }
             ListEmptyComponent={

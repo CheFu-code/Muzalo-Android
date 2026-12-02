@@ -3,10 +3,10 @@
         "name": "Muzalo",
         "slug": "Muzalo",
         "version": "1.0.2",
-        "orientation": "portrait",
+        "orientation": "default",
         "icon": "./assets/images/icon.png",
         "scheme": "muzalo",
-        "userInterfaceStyle": "dark",
+        "userInterfaceStyle": "automatic",
         "androidStatusBar": {
             "barStyle": "light-content",
             "backgroundColor": "#000000"
@@ -53,7 +53,7 @@
                 "expo-navigation-bar",
                 {
                     "position": "absolute",
-                    "visibility": "visible",
+                    "hidden": false,
                     "behavior": "inset-swipe",
                     "backgroundColor": "#000000"
                 }
@@ -95,7 +95,7 @@
             "router": {},
             "expo-navigation-bar": {
                 "position": "absolute",
-                "visibility": "visible",
+                "hidden": false,
                 "behavior": "inset-swipe",
                 "backgroundColor": "#000000"
             },

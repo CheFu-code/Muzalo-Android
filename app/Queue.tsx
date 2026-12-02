@@ -1,13 +1,15 @@
 import DraggableQueueList from "@/components/DraggableQueueList";
 import SwipeDismissScreen from "@/components/SwipeDismissScreen";
-import { ui } from "@/components/ui";
-import { muzaloTheme as c } from "@/constants/tokens";
+import { useUi } from "@/components/ui";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
 import { useState } from "react";
 import { Alert, Text } from "react-native";
 import { Pressable } from "react-native-gesture-handler";
 
 export default function QueueScreen() {
+  const ui = useUi();
+  const c = useMuzaloTheme();
   const queue = usePlayerStore((s) => s.queue);
   const busy = usePlayerStore((s) => s.playbackBusy);
   const clear = usePlayerStore((s) => s.clearQueue);

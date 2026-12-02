@@ -1,4 +1,5 @@
-import { muzaloTheme as c } from "@/constants/tokens";
+import { useReducedMotion } from "react-native-reanimated";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { applyLyricsOffset, hasTimestamps, parseLRC } from "@/tools/parseLyrics";
 import { usePlayerStore } from "@/tools/store/usePlayerStore";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -13,6 +14,8 @@ export default function SyncedLyrics({
   toggleShowLyrics: () => void;
   offset?: number;
 }) {
+  const c = useMuzaloTheme();
+  const reducedMotion = useReducedMotion();
   const lyrics = useMemo(() => applyLyricsOffset(parseLRC(lrc), offset || 0), [lrc, offset]);
   const synced = hasTimestamps(lrc);
   const seek = usePlayerStore((s) => s.handleChangeSongPosition);
@@ -45,9 +48,9 @@ export default function SyncedLyrics({
     )
       list.current?.scrollTo({
         y: Math.max(0, offsets.current[active] - viewport.current * 0.35),
-        animated: true,
+        animated: !reducedMotion,
       });
-  }, [active, manual, synced]);
+  }, [active, manual, synced, reducedMotion]);
   useEffect(scrollToActive, [scrollToActive]);
   const onDrag = () => {
     if (timer.current) clearTimeout(timer.current);

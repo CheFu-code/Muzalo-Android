@@ -1,6 +1,6 @@
 import SongScreen from "@/components/SongScreen";
-import { ActionButton, ui } from "@/components/ui";
-import { muzaloTheme as c } from "@/constants/tokens";
+import { ActionButton, useUi } from "@/components/ui";
+import { useMuzaloTheme } from "@/constants/tokens";
 import { useSongDetails } from "@/hooks/useSongDetails";
 import { getAllSongs, getSongInfoFromDB, relinkSong } from "@/tools/db";
 import { audioFileKey } from "@/tools/deviceLibrary";
@@ -15,6 +15,8 @@ import { Alert, Text } from "react-native";
 import { toast } from "sonner-native";
 
 export default function RelinkTrack() {
+  const ui = useUi();
+  const c = useMuzaloTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { song, loading, error } = useSongDetails(id);
   const [uris, setUris] = useState<string[]>([]);
