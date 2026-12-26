@@ -1,10 +1,66 @@
 {
   "skills": {
+    "analytics": {
+      "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb",
+      "computedHash": "03520f3205d1bc19696a59ffe7f48e50e388cdfbde2edc93d2523e9b900e1f87",
+      "skillPath": "skills/analytics/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "aso": {
+      "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb",
+      "computedHash": "2aabff32e193e20ad45d64312905e6d852df36f7e7e766883de980b209fb28fa",
+      "skillPath": "skills/aso/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "attribution": {
+      "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb",
+      "computedHash": "2860276b356f393a0db448aa6a31c1543b939722424c964070e3fec0efecf5be",
+      "skillPath": "skills/attribution/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "customer-research": {
+      "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb",
+      "computedHash": "8acf4898d060811ac99940b75f47293fe37b1f8da4ecdf81aa2511618587d5bb",
+      "skillPath": "skills/customer-research/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
     "expo-native-ui": {
       "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
       "computedHash": "6f2514b968534810bbabec5003d7ff9caa8553385e19fe6d6a7685ab5882e744",
       "skillPath": "plugins/expo/skills/expo-native-ui/SKILL.md",
       "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "marketing-loops": {
+      "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb",
+      "computedHash": "dce5fa669ac1f201cc01916d120647ff6efc8abbe685fa7d48d541be93f5e9ae",
+      "skillPath": "skills/marketing-loops/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "onboarding": {
+      "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb",
+      "computedHash": "636870109a5d02e639511650b36cfd78a930d95a29665d7bcb3d6415ce7edfef",
+      "skillPath": "skills/onboarding/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "product-marketing": {
+      "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb",
+      "computedHash": "c1106720e3d801e9b731110ef22e7b1b055f65a4de32136762683307a74707bc",
+      "skillPath": "skills/product-marketing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "public-relations": {
+      "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb",
+      "computedHash": "44d621a7b18745268983151b89649bbd10d687d90a07a8fc60c60f7cca9781c0",
+      "skillPath": "skills/public-relations/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
       "sourceType": "github"
     },
     "ui-ux-pro-max": {
